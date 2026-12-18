@@ -1,0 +1,11 @@
+# Run once against your WildFly while it is running (started with standalone-full.xml):
+#   <WILDFLY_HOME>\bin\jboss-cli.bat --connect --file=wildfly-setup.cli
+
+# 1. Let Jakarta Security (SecurityConfig + LocalIdentityStore) decide who the user is.
+#    Without it every logged-in request fails with "ELY01177: Authorization failed" (HTTP 500).
+/subsystem=undertow/application-security-domain=other:write-attribute(name=integrated-jaspi, value=false)
+
+# 2. Resolve ${env.DB_HOST:localhost} in the <data-source> of web.xml (off by default in WildFly).
+/subsystem=ee:write-attribute(name=spec-descriptor-property-replacement, value=true)
+
+reload

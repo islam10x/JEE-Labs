@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd"
+         version="6.1">
+
+    <!-- Datasource (same values as the @DataSourceDefinition from the lab sheet).
+         It lives here and not in an annotation because WildFly 41 never resolves ${...}
+         inside @DataSourceDefinition, but it does in web.xml once
+         spec-descriptor-property-replacement is on (see wildfly-setup.cli).
+         DB_HOST=localhost from IntelliJ, DB_HOST=postgres inside docker compose. -->
+    <data-source>
+        <name>java:app/jdbc/LibraryDS</name>
+        <class-name>org.postgresql.ds.PGSimpleDataSource</class-name>
+        <server-name>${env.DB_HOST:localhost}</server-name>
+        <port-number>5432</port-number>
+        <database-name>library</database-name>
+        <user>library</user>
+        <password>library</password>
+    </data-source>
+
+    <!-- GET stays public: no constraint lists GET -->
+
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>book changes</web-resource-name>
+            <url-pattern>/api/books/*</url-pattern>
+            <http-method>POST</http-method>
+            <http-method>PUT</http-method>
+            <http-method>DELETE</http-method>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>STAFF</role-name>
+        </auth-constraint>
+    </security-constraint>
+
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>member changes</web-resource-name>
+            <url-pattern>/api/members/*</url-pattern>
+            <http-method>POST</http-method>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>STAFF</role-name>
+        </auth-constraint>
+    </security-constraint>
+
+    <!-- also covers POST /api/loans/{id}/return, the "own loan only" rule is checked in LoanService -->
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>loans</web-resource-name>
+            <url-pattern>/api/loans/*</url-pattern>
+            <http-method>POST</http-method>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>MEMBER</role-name>
+            <role-name>STAFF</role-name>
+        </auth-constraint>
+    </security-constraint>
+
+    <security-role><role-name>STAFF</role-name></security-role>
+    <security-role><role-name>MEMBER</role-name></security-role>
+</web-app>

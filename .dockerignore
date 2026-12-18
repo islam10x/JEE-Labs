@@ -1,0 +1,4 @@
+target/
+!target/Lab2JEE-1.0-SNAPSHOT.war
+.idea/
+src/
